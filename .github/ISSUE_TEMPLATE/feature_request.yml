@@ -1,0 +1,32 @@
+name: 功能建议
+description: 提一个新功能
+title: "[功能] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你现在遇到什么问题
+      description: 先说问题，别直接说方案 —— 问题说清楚了，方案往往就不一样了
+      placeholder: |
+        现在每次都要去历史记录里手动翻，想直接按网站筛选
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你期望怎么解决
+      description: 你自己的想法，哪怕不成熟也可以写出来
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 这个功能需要读邮件之外的权限吗
+      options:
+        - label: 不需要，只是本地处理
+        - label: 需要写注册表或改系统设置
+        - label: 需要联网
+        - label: 不确定

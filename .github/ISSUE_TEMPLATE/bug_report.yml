@@ -1,0 +1,98 @@
+name: 报告问题
+description: 装不上、跑不起来、收不到验证码 —— 都可以用这个模板
+title: "[问题] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢反馈！这个模板是为了让问题能被复现和定位，填得越全修得越快。
+
+        ⚠️ **请不要贴出你的邮箱地址、真实验证码、完整邮件原文。**
+        贴之前先涂掉。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 出了什么问题
+      description: 你期望发生什么，实际发生了什么
+      placeholder: |
+        例如：收到验证码邮件后，右下角没有弹卡片
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 验证码助手版本
+      description: 托盘右键 → 打开程序目录，看 exe 属性里的版本；或看安装包文件名
+      placeholder: "1.1.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows 版本
+      options:
+        - Windows 11 (64 位)
+        - Windows 10 (64 位)
+        - Windows 11 ARM
+        - Windows 10 ARM
+        - 其他
+    validations:
+      required: true
+
+  - type: dropdown
+    id: outlook
+    attributes:
+      label: 你的 Outlook 是哪个版本
+      description: 开始菜单搜 Outlook，看窗口标题或"关于"里有没有"（新）"字样
+      options:
+        - 经典版 Outlook（没有"（新）"字样）
+        - 新版 Outlook（文件菜单只有"账户信息/另存为/设置"）
+        - 还没装 Outlook
+        - 不确定
+    validations:
+      required: true
+
+  - type: dropdown
+    id: auth
+    attributes:
+      label: 授权状态
+      description: 首次启动的欢迎页里，有没有点过"授权并修复"
+      options:
+        - 点过，UAC 点了"是"
+        - 点过，但 UAC 点了"否"
+        - 没点过
+        - 不确定
+    validations:
+      required: true
+
+  - type: dropdown
+    id: av
+    attributes:
+      label: 杀毒软件有拦截吗
+      description: PyInstaller 打包的产物普遍会被误报，这不一定是你的问题
+      options:
+        - 没有，正常安装
+        - 被拦了，报「修改关键程序 DLL 文件」
+        - 被拦了，报「未知发布者」/ SmartScreen 蓝窗
+        - 被拦了，其它提示（请在下面说明）
+        - 不确定
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: 日志内容
+      description: |
+        `%APPDATA%\OutlookCodeHelper\logs\app.log` 的内容。
+        路径：按 Win+R 输入 `%APPDATA%\OutlookCodeHelper\logs` 回车。
+      render: text
+      placeholder: |
+        2026-11-30 22:50:06,229 INFO 启动，参数 [...]
+        2026-11-30 22:50:06,549 INFO 收到 2 封新邮件
+    validations:
+      required: true

@@ -1,0 +1,55 @@
+name: 验证码认不出来
+description: 某个网站发来的验证码，程序没认出来（或认错了）
+title: "[识别] "
+labels: ["识别"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！识别规则是可以改的，但需要样本。
+
+        ⚠️ **贴之前请务必处理掉敏感信息：**
+        - 替换掉你的邮箱地址、真实姓名
+        - 替换掉真实的验证码数字（用 `123456` 代替）
+        - 删掉订单号、手机号、金额这些跟识别无关的内容
+
+  - type: input
+    id: site
+    attributes:
+      label: 哪个网站/服务发的验证码
+      description: 比如 GitHub、Steam、微软账号
+      placeholder: GitHub
+    validations:
+      required: true
+
+  - type: textarea
+    id: mail
+    attributes:
+      label: 邮件正文样本
+      description: |
+        保留**排版结构**（换行、空格、HTML 标签），
+        只把具体数字和身份信息替换掉。
+        结构比内容重要 —— 识别规则看的是"关键词后面跟什么"。
+      render: text
+      placeholder: |
+        你的 GitHub 验证码是 123456
+
+        此验证码将在 10 分钟后失效。
+    validations:
+      required: true
+
+  - type: textarea
+    id: html
+    attributes:
+      label: HTML 正文样本（可选）
+      description: 如果邮件是 HTML 的，把 body 那部分贴上来更有用
+      render: text
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望识别出什么
+      description: 程序应该从上面这封邮件里提取出哪个数字
+      placeholder: "123456"
+    validations:
+      required: true

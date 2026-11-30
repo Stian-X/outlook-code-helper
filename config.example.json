@@ -1,0 +1,11 @@
+{
+  "poll_interval_sec": 3,
+  "auto_dismiss_sec": 15,
+  "max_popups_per_check": 3,
+  "play_sound": false,
+  "history_limit": 300,
+  "show_no_code_mail": false,
+  "onboarded": false,
+  "autostart": false,
+  "source": "auto"
+}

@@ -1,0 +1,7 @@
+# 构建与测试用的依赖（不装进最终产物）
+#
+#   pip install -r requirements-dev.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+-r requirements.txt
+
+pyinstaller==6.22.3
+pytest==8.3.5

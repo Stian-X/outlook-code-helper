@@ -1,0 +1,21 @@
+# 换行符规则
+#
+# 中文文件名（启动.cmd、说明.md）在 Windows / Git Bash 之间流转时，
+# 如果不固定换行符，很容易出现「^M」乱码或脚本跑不起来。
+
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF，否则 cmd.exe 可能解析异常
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制文件不碰
+*.ico binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.exe binary
+*.dll binary
+*.pyd binary
+*.zip binary
