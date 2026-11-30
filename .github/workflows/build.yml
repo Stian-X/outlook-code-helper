@@ -44,7 +44,7 @@ jobs:
         run: python fetch_outlook_setup.py
 
       - name: 打包
-        id: build
+        shell: pwsh
         run: |
           python -m PyInstaller --noconfirm CodeHelper.spec 2>&1 | Tee-Object -FilePath pyi.log
           if ($LASTEXITCODE -ne 0) {
@@ -54,6 +54,8 @@ jobs:
           }
 
       - name: 删系统 DLL（防杀软误报）
+        # 这步只是优化，删不掉也不该让构建失败
+        continue-on-error: true
         run: python clean_sysdll.py
 
       - name: 检查产物

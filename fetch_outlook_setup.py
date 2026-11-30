@@ -13,6 +13,19 @@ import os
 import sys
 import urllib.request
 
+
+def _fix_stdout():
+    """控制台默认编码在很多机器上不是 UTF-8（CI 是 cp1252，中文系统是 GBK），
+    print 中文会抛 UnicodeEncodeError 把脚本整个打断。统一改成 UTF-8 + 容错。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+_fix_stdout()
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, "OutlookClassicSetup.exe")
 
