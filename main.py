@@ -37,6 +37,14 @@ def setup_log():
         format="%(asctime)s %(levelname)s %(message)s",
         encoding="utf-8",
     )
+    # Windows 控制台默认是 GBK，邮件主题里只要有一个韩文/emoji 字符
+    # print 就会抛 UnicodeEncodeError 把程序整个打断。改成 UTF-8 +
+    # 遇到编不出来的字符用 ? 代替，不让一条奇怪的主题毁掉整个自检。
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 
 
 def build_source(cfg):

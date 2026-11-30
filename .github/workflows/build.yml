@@ -36,6 +36,10 @@ jobs:
         run: python -m pytest -q
 
       - name: 下载微软官方经典版 Outlook 引导器
+        # 这个引导器只是"用户选择自动安装经典版 Outlook"时才用得上。
+        # 微软的 CDN 经常拦 GitHub runner 的 IP，下载失败不该拖垮整个构建，
+        # 所以这里失败只警告，继续往下走（程序里还有"自己去官网下载"的兜底）。
+        continue-on-error: true
         run: python fetch_outlook_setup.py
 
       - name: 打包
@@ -46,11 +50,36 @@ jobs:
       - name: 编译安装包
         shell: pwsh
         run: |
-          # 用 choco 装 Inno Setup 7
-          choco install innosetup --version=7.1.1 -y --no-progress
-          $iscc = "C:\Program Files (x86)\Inno Setup 7\ISCC.exe"
-          if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 7\ISCC.exe" }
+          # 装 Inno Setup 7。choco 有时拉不到包，退回到直接下官方安装包。
+          $iscc = $null
+          try {
+            choco install innosetup --version=7.1.1 -y --no-progress
+          } catch {
+            Write-Host "choco 装失败，改用官方安装包"
+          }
+          foreach ($p in @(
+              "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
+              "C:\Program Files\Inno Setup 7\ISCC.exe")) {
+            if (Test-Path $p) { $iscc = $p; break }
+          }
+          if (-not $iscc) {
+            # choco 没装上就直接下载官方安装包静默安装
+            $tmp = "$env:RUNNER_TEMP\innosetup.exe"
+            Write-Host "下载 Inno Setup 官方安装包"
+            Invoke-WebRequest -Uri "https://files.jrsoftware.org/is/7/innosetup-7.1.1.exe" -OutFile $tmp
+            $p = Start-Process -FilePath $tmp -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Inno Setup 安装失败，退出码 $($p.ExitCode)" }
+            foreach ($q in @(
+                "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
+                "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
+                "C:\Program Files\Inno Setup 7\ISCC.exe")) {
+              if (Test-Path $q) { $iscc = $q; break }
+            }
+          }
+          if (-not $iscc) { throw "找不到 ISCC.exe，Inno Setup 装不上" }
+          Write-Host "用 $iscc 编译"
           & $iscc installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC 编译失败，退出码 $LASTEXITCODE" }
 
       - name: 收集产物
         shell: pwsh
@@ -59,17 +88,29 @@ jobs:
           if (-not $ver) { $ver = ($env:GITHUB_REF -replace '^refs/tags/v', '') }
           if (-not $ver) { $ver = "dev" }
           New-Item -ItemType Directory -Force -Path "release" | Out-Null
-          # 产物名带版本号，用通配符匹配，别写死架构后缀
+
+          # 1) 安装包
           $setup = Get-ChildItem "dist_installer\CodeHelper-Setup-*-x64.exe" | Select-Object -First 1
           if (-not $setup) { throw "没找到安装包，dist_installer 里是空的" }
           Copy-Item $setup.FullName "release\CodeHelper-Setup-$ver-x64.exe"
+
+          # 2) 免安装绿色版：把 dist\CodeHelper 整个打成 zip，解压即用
+          if (-not (Test-Path "dist\CodeHelper\CodeHelper.exe")) {
+            throw "没找到绿色版，dist\CodeHelper 是空的"
+          }
+          $zip = "release\CodeHelper-$ver-x64-portable.zip"
+          Compress-Archive -Path "dist\CodeHelper\*" -DestinationPath $zip -CompressionLevel Optimal
+          Write-Host "绿色版压缩包: $zip"
+
           Get-ChildItem "release" | Format-Table Name, Length
 
       - name: 上传 Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: release/*.exe
+          files: |
+            release/*.exe
+            release/*.zip
           generate_release_notes: true
 
       - name: 上传构建产物（不发布 Release 时）
@@ -77,4 +118,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: CodeHelper-x64
-          path: release/*.exe
+          path: release/*

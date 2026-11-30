@@ -24,7 +24,7 @@
 
 ### 用安装包（推荐）
 
-下载 `CodeHelper-Setup-1.1.1-x64.exe`，双击，一路下一步。
+下载 `CodeHelper-Setup-1.2.0-x64.exe`，双击，一路下一步。
 
 安装时会有一个"经典版 Outlook（读邮件必需）"的选项，三选一：
 
@@ -33,6 +33,14 @@
 | 不需要（我已经装了经典版 Outlook） | 默认 |
 | 用内置安装包自动安装 | 会联网下载约 1GB 的微软官方版 |
 | 我不装，只给我微软官方下载地址 | 打开微软官网页面 |
+
+### 免安装版
+
+不想装的话，下 `CodeHelper-1.2.0-x64-portable.zip`，**解压到任意目录**，
+双击里面的 `CodeHelper.exe` 就能用。
+
+绿色版不写注册表、不装服务，但开机自启要自己手动设置：
+托盘右键 → 开机自启，会在「启动」文件夹里放一个快捷方式。
 
 ### 从源码跑
 
@@ -231,7 +239,9 @@ python clean_sysdll.py
 "C:\Program Files\Inno Setup 7\ISCC.exe" installer.iss
 ```
 
-产物在 `dist_installer/`。
+产物在 `dist_installer/`：
+- `CodeHelper-Setup-<版本>-x64.exe` —— 安装包
+- `CodeHelper-<版本>-x64-portable.zip` —— 免安装绿色版（把 `dist\CodeHelper` 整个压进去）
 
 > `CodeHelper.spec` 里 `win32timezone.py` 必须显式加进 `datas`。
 > 它只存在于 pywin32 的 `win32/lib/` 目录，PyInstaller 自带的 pywin32 hook 不会打包它；

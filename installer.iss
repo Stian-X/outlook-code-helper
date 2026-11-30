@@ -11,7 +11,7 @@
 
 #define AppName "验证码助手"
 #define AppNameEn "CodeHelper"
-#define AppVersion "1.1.1"
+#define AppVersion "1.2.0"
 #define AppPublisher "CodeHelper"
 #define AppExeName "CodeHelper.exe"
 #define Arch "x64"
@@ -79,9 +79,12 @@ Filename: "{app}\{#AppExeName}"; Description: "立即启动 {#AppName}"; \
     Flags: nowait postinstall skipifsilent
 
 ; 选了「用内置安装包自动安装」→ 直接跑微软官方引导器
+; 引导器是可选的（构建时可能下载不下来），没有就跳过，
+; 用户可以之后从程序里选「自己去官网下载」
 Filename: "{app}\OutlookClassicSetup.exe"; \
     Description: "安装经典版 Outlook（约需联网下载 1GB）"; \
-    Parameters: ""; Flags: waituntilterminated; Tasks: installoutlook
+    Parameters: ""; Flags: waituntilterminated; Tasks: installoutlook; \
+    Check: FileExists(ExpandConstant('{app}\OutlookClassicSetup.exe'))
 
 ; 选了「只给我官方地址」→ 安装完成后打开微软官方下载页
 Filename: "https://support.microsoft.com/zh-cn/outlook/install-or-reinstall-classic-outlook-on-a-windows-pc"; \
