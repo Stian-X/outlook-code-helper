@@ -77,33 +77,70 @@ jobs:
       - name: 编译安装包
         shell: pwsh
         run: |
-          # 装 Inno Setup 7。choco 有时拉不到包，退回到直接下官方安装包。
+          # 装 Inno Setup 7。
+          # choco 的包名是 inno-setup（不是 innosetup），而且拉包经常失败；
+          # 最稳的是直接从 GitHub Releases 下官方安装包。
           $iscc = $null
-          try {
-            choco install innosetup --version=7.1.1 -y --no-progress
-          } catch {
-            Write-Host "choco 装失败，改用官方安装包"
-          }
           foreach ($p in @(
               "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
-              "C:\Program Files\Inno Setup 7\ISCC.exe")) {
+              "C:\Program Files\Inno Setup 7\ISCC.exe",
+              "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe")) {
             if (Test-Path $p) { $iscc = $p; break }
           }
+
           if (-not $iscc) {
-            # choco 没装上就直接下载官方安装包静默安装
-            $tmp = "$env:RUNNER_TEMP\innosetup.exe"
-            Write-Host "下载 Inno Setup 官方安装包"
-            Invoke-WebRequest -Uri "https://files.jrsoftware.org/is/7/innosetup-7.1.1.exe" -OutFile $tmp
-            $p = Start-Process -FilePath $tmp -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER" -Wait -PassThru
-            if ($p.ExitCode -ne 0) { throw "Inno Setup 安装失败，退出码 $($p.ExitCode)" }
-            foreach ($q in @(
-                "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
+            Write-Host "先试 choco"
+            try {
+              choco install inno-setup --version=7.1.1 -y --no-progress
+            } catch {
+              Write-Host "choco 失败：$($_.Exception.Message)"
+            }
+            foreach ($p in @(
                 "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
-                "C:\Program Files\Inno Setup 7\ISCC.exe")) {
-              if (Test-Path $q) { $iscc = $q; break }
+                "C:\Program Files\Inno Setup 7\ISCC.exe",
+                "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe")) {
+              if (Test-Path $p) { $iscc = $p; break }
+            }
+          }
+
+          if (-not $iscc) {
+            # 直接下官方安装包。文件名必须带 -x64，
+            # 官方站的 files.jrsoftware.org/is/7/innosetup-7.1.1.exe 是 404。
+            $tmp = "$env:RUNNER_TEMP\innosetup.exe"
+            $urls = @(
+              "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe",
+              "https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe"
+            )
+            $ok = $false
+            foreach ($u in $urls) {
+              Write-Host "下载 $u"
+              try {
+                Invoke-WebRequest -Uri $u -OutFile $tmp -MaximumRedirection 5
+                if ((Get-Item $tmp).Length -gt 1MB) { $ok = $true; break }
+              } catch {
+                Write-Host "下载失败：$($_.Exception.Message)"
+              }
+            }
+            if (-not $ok) { throw "Inno Setup 安装包下载失败" }
+
+            Write-Host "静默安装 Inno Setup"
+            $proc = Start-Process -FilePath $tmp `
+              -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER" `
+              -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "Inno Setup 安装失败，退出码 $($proc.ExitCode)" }
+
+            foreach ($p in @(
+                "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
+                "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+                "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
+                "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+                "C:\Program Files\Inno Setup 7\ISCC.exe",
+                "C:\Program Files\Inno Setup 6\ISCC.exe")) {
+              if (Test-Path $p) { $iscc = $p; break }
             }
           }
           if (-not $iscc) { throw "找不到 ISCC.exe，Inno Setup 装不上" }
+
           Write-Host "用 $iscc 编译"
           & $iscc installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC 编译失败，退出码 $LASTEXITCODE" }
