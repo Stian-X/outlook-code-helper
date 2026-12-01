@@ -101,10 +101,15 @@ class OutlookComSource:
         self._own_pid = new.pop() if len(new) == 1 else 0
         if self._own_pid:
             _write_owned_pid(self._own_pid)
+        # 账户名：用「收件箱所在的存储」的显示名，多账户时才不会张冠李戴。
+        # 旧写法 Accounts.Item(1) 永远取第一个账户，跟实际收信的那个可能不是同一个。
         try:
-            self._account = ns.Accounts.Item(1).DisplayName
+            self._account = self._inbox.Store.DisplayName
         except Exception:
-            self._account = ""
+            try:
+                self._account = ns.Accounts.Item(1).DisplayName
+            except Exception:
+                self._account = ""
 
     def release(self):
         """断开 COM，必要时关掉本程序自己拉起的 Outlook。
@@ -217,10 +222,20 @@ class OutlookComSource:
                     except Exception as e:
                         errors.append("HTMLBody: %s" % e)
                         body = ""
+                # 发件人：卡片上「来源」那一栏就靠它。
+                # 读不到就留空，不能因为这一项失败丢掉整封邮件。
+                sender = ""
+                try:
+                    sender = it.SenderName or ""
+                except Exception:
+                    try:
+                        sender = it.SenderEmailAddress or ""
+                    except Exception:
+                        sender = ""
                 out.append({
                     "id": eid,
                     "subject": it.Subject or "",
-                    "sender": "",
+                    "sender": sender,
                     "received": dt,
                     "body": body,
                     "account": self._account,

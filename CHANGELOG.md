@@ -15,6 +15,60 @@
 
 ---
 
+## [1.2.4] - 2026-12-01
+
+### 修复
+
+- **卡片「来源」一栏永远是空的**：Outlook 客户端模式下从来没填过发件人，
+  现在补上 `SenderName`（读不到时退回 `SenderEmailAddress`）
+- **多账户时显示的账户名不对**：原来固定取第一个账户，现在取收件箱实际所属的那个
+- **安装包内部版本号跟文件名对不上**：`installer.iss` 的版本号改成由 CI 从 tag 注入
+  （`/DAppVersion=x.y.z`），不会再出现"文件名 1.2.3、属性里写着 1.2.0"
+
+### 其它
+
+- 安装包的 `AppPublisher` 统一成 `Stian-X`，跟仓库作者对上
+- Release 正文改成完整的下载说明（怎么装、杀软误报怎么办、隐私边界、校验值）
+- Release 附带 `SHA256SUMS.txt`，下载后可核对完整性
+- CI 拆成两个 workflow：push 到 main 只验证构建，打 tag 才发 Release
+- Inno Setup 安装包走 actions/cache 缓存，构建更快、少一个失败点
+
+---
+
+## [1.2.3] - 2026-12-01
+
+### 修复
+
+- **CI 完全构建不出来**（v1.1.1 ~ v1.2.2 全部失败在这上面）：
+  - choco 的包名是 `inno-setup` 不是 `innosetup`，后者根本不存在
+  - 官方站 `files.jrsoftware.org/is/7/innosetup-7.1.1.exe` 是 404，
+    正确的地址在 GitHub Releases 上（文件名必须带 `-x64`）
+
+---
+
+## [1.2.2] - 2026-12-01
+
+### 修复
+
+- **脚本 print 中文会直接崩**：GitHub Actions 的 Windows runner 控制台编码是 cp1252，
+  不是 UTF-8，`print("中文")` 抛 `UnicodeEncodeError` 把脚本整个打断。
+  `clean_sysdll.py` / `fetch_outlook_setup.py` / `setup_oauth.py` / `setup_autostart.py`
+  启动时统一把 stdout/stderr 改成 UTF-8 + 容错。
+  （这个坑本地中文系统永远复现不出来）
+- `clean_sysdll.py` 删不掉的 DLL 不再中断流程（这步只是优化，不是必须）
+
+---
+
+## [1.2.1] - 2026-12-01
+
+### 修复
+
+- 同步脚本 `make_release_dir.py` 会把 `.git` 一起删掉，导致每次同步后
+  新 commit 变成没有父节点的根节点，推送被 Git 判为非快进而拒绝。
+  现在只同步文件，保留 `.git`。
+
+---
+
 ## [1.2.0] - 2026-12-01
 
 ### 新增

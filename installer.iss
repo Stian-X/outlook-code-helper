@@ -7,14 +7,20 @@
 ;   这样安装过程不修改"系统运行的重要文件"，360/Defender 的拦截会少很多。
 ;
 ; 编译：ISCC.exe installer.iss
+;   指定版本：ISCC.exe /DAppVersion=1.2.4 installer.iss
 ;   （当前只出 x64 一版；产物在 dist_installer\ 里）
 
 #define AppName "验证码助手"
 #define AppNameEn "CodeHelper"
-#define AppVersion "1.2.0"
-#define AppPublisher "CodeHelper"
+#define AppPublisher "Stian-X"
 #define AppExeName "CodeHelper.exe"
 #define Arch "x64"
+
+; 版本号由 CI 从 tag 注入（/DAppVersion=x.y.z）。
+; 没传的时候用这个占位值，避免又出现「文件名 1.2.3、内部写着 1.2.0」的漂移。
+#ifndef AppVersion
+  #define AppVersion "0.0.0-dev"
+#endif
 
 [Setup]
 AppId={{B7F3C1A2-9D4E-4A8B-9C6D-2E5F8A1B3C7D}

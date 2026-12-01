@@ -1,0 +1,119 @@
+name: 发布
+
+# 只有打 tag（v1.2.4 这种）才跑：复用 build.yml 构建一遍，然后把产物发成 Release。
+# push 到 main 不会触发这里，日常改代码只看 build.yml 的结果。
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write        # 发 Release 需要
+
+jobs:
+  build:
+    # 直接复用 build.yml 那套构建步骤，不重复维护
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载构建产物
+        uses: actions/download-artifact@v4
+        with:
+          name: CodeHelper-x64
+          path: release
+
+      - name: 列出产物
+        run: ls -la release
+
+      - name: 读出校验值
+        id: sums
+        shell: bash
+        run: |
+          echo "=== SHA256SUMS.txt ==="
+          cat release/SHA256SUMS.txt
+          # 存成多行输出给后面的 Release 正文用
+          {
+            echo "value<<EOF"
+            cat release/SHA256SUMS.txt
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 生成 Release 正文
+        shell: bash
+        run: |
+          VER="${{ needs.build.outputs.version }}"
+          cat > notes.md <<EOF
+          ## 下载哪个
+
+          | 文件 | 适合谁 |
+          |---|---|
+          | \`CodeHelper-Setup-${VER}-x64.exe\` | **推荐**。双击安装，一路下一步 |
+          | \`CodeHelper-${VER}-x64-portable.zip\` | 不想安装。解压到任意目录，双击 \`CodeHelper.exe\` |
+
+          需要 **Windows 10 / 11 64 位**，以及**经典版 Outlook**（开始菜单搜 Outlook，
+          选没有"（新）"字样的那个。新版 Outlook 没有读取接口）。
+
+          ## 装之前请知道这几件事
+
+          ### 杀毒软件大概率会拦一下
+
+          本程序用 PyInstaller 打包，会给杀软报「修改关键程序 DLL 文件」或「未知发布者」。
+          这不是病毒，是打包方式的通病。加个信任就行：
+
+          - **360 / 腾讯管家**：信任区 → 添加信任 → 选安装包和安装目录
+          - **Windows Defender**（管理员 PowerShell）：
+            \`Set-MpPreference -ExclusionPath "\$env:LOCALAPPDATA\Programs\CodeHelper"\`
+          - 双击安装包弹蓝色的「Windows 已保护你的电脑」→ 点**更多信息 → 仍要运行**
+
+          ### 它会读你的邮件，也会改一组注册表
+
+          这是它的工作前提，说明白：
+
+          - **只读收件箱**，不读其它文件夹
+          - **不联网、不上传**，没有服务器、没有遥测
+          - 数据只存在本机 \`%APPDATA%\\OutlookCodeHelper\\\`
+          - 会写一组微软官方的 Outlook 策略键（\`PromptOOM*\`），
+            把「程序访问 Outlook」从"弹窗询问"改成"自动批准"，
+            否则每读一封邮件就弹一次对话框、程序被卡死
+          - **想还原**：删掉
+            \`HKCU\\Software\\Policies\\Microsoft\\Office\\16.0\\Outlook\\Security\`
+            这个子键，重启 Outlook
+
+          完整说明见仓库里的 [SECURITY.md](../blob/main/SECURITY.md)。
+
+          ## 校验下载完整性
+
+          \`\`\`
+          ${{ steps.sums.outputs.value }}
+          \`\`\`
+
+          核对方法（PowerShell）：
+
+          \`\`\`powershell
+          Get-FileHash .\CodeHelper-Setup-${VER}-x64.exe -Algorithm SHA256
+          \`\`\`
+
+          对得上就是完整下载。
+
+          ## 从哪下
+
+          **只从本页下载。** 第三方站点分发的不保证是原版。
+          EOF
+          echo "--- notes.md ---"
+          cat notes.md
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ needs.build.outputs.version }}
+          body_path: notes.md
+          files: |
+            release/*.exe
+            release/*.zip
+            release/SHA256SUMS.txt
+          draft: false
+          prerelease: false

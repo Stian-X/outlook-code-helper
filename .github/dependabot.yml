@@ -1,0 +1,29 @@
+# 依赖自动更新提醒
+#
+# 依赖锁了版本号（PySide6==6.12.0、pywin32==312），
+# 不配这个的话，以后 PySide6 发安全补丁也没人提醒。
+#
+# dependabot 每周检查一次，发现新版本就自动提 PR。
+# 合并前请先看 CI 是不是绿的 —— 构建过了再合。
+
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "依赖"
+    labels:
+      - "依赖"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "CI"
+    labels:
+      - "依赖"

@@ -1,8 +1,16 @@
 # Outlook 验证码助手
 
+[![构建](https://github.com/Stian-X/outlook-code-helper/actions/workflows/build.yml/badge.svg)](https://github.com/Stian-X/outlook-code-helper/actions/workflows/build.yml)
+[![最新版本](https://img.shields.io/github/v/release/Stian-X/outlook-code-helper)](https://github.com/Stian-X/outlook-code-helper/releases/latest)
+[![许可](https://img.shields.io/github/license/Stian-X/outlook-code-helper)](LICENSE)
+
 收到带验证码的邮件时，屏幕右下角弹一张卡片，**点一下卡片，验证码就复制到剪贴板**。
 
 给那些"验证码发到邮箱、却要在手机上开邮箱找"的人用的。
+
+> ⚠️ **这个程序会读你的邮件正文，还会修改一组 Outlook 注册表策略键。**
+> 这是它的工作前提，不含糊其辞地说在前面。
+> 读什么、存什么、往哪传、改了什么、怎么还原，全写在 [SECURITY.md](SECURITY.md) 里。
 
 ![界面示意](docs/screenshot.png)
 
@@ -22,11 +30,26 @@
 
 ## 快速开始
 
-### 用安装包（推荐）
+### 下载
 
-下载 `CodeHelper-Setup-1.2.0-x64.exe`，双击，一路下一步。
+去 [**Releases**](../../releases/latest) 下最新版。那里有两个文件：
 
-安装时会有一个"经典版 Outlook（读邮件必需）"的选项，三选一：
+| 文件 | 适合谁 |
+|---|---|
+| `CodeHelper-Setup-<版本>-x64.exe` | **推荐**。双击安装，一路下一步 |
+| `CodeHelper-<版本>-x64-portable.zip` | 不想安装。解压到任意目录，双击 `CodeHelper.exe` |
+
+Release 页面上附了 `SHA256SUMS.txt`，下载后可以核对完整性：
+
+```powershell
+Get-FileHash .\CodeHelper-Setup-<版本>-x64.exe -Algorithm SHA256
+```
+
+**只从 Releases 页面下载**，第三方站点分发的不保证是原版。
+
+### 安装时的那个"经典版 Outlook"选项
+
+装的时候会问一次，三选一：
 
 | 选项 | 说明 |
 |---|---|
@@ -34,13 +57,10 @@
 | 用内置安装包自动安装 | 会联网下载约 1GB 的微软官方版 |
 | 我不装，只给我微软官方下载地址 | 打开微软官网页面 |
 
-### 免安装版
+### 免安装版说明
 
-不想装的话，下 `CodeHelper-1.2.0-x64-portable.zip`，**解压到任意目录**，
-双击里面的 `CodeHelper.exe` 就能用。
-
-绿色版不写注册表、不装服务，但开机自启要自己手动设置：
-托盘右键 → 开机自启，会在「启动」文件夹里放一个快捷方式。
+绿色版不写注册表、不装服务，开机自启要自己手动设置：
+托盘右键 → 开机自启，会在「Windows 启动」文件夹里放一个快捷方式。
 
 ### 从源码跑
 
@@ -227,7 +247,7 @@ OAuth（IMAP）那条路线代码是有的，但需要 Azure 租户（个人微�
 ## 从源码打包
 
 ```bash
-pip install -r requirements.txt pyinstaller -i https://pypi.tuna.tsinghua.edu.cn/simple
+pip install -r requirements.txt -r requirements-dev.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 # 先下载微软官方引导器（第三方二进制，不进 git 仓库）
 python fetch_outlook_setup.py
@@ -235,13 +255,21 @@ python fetch_outlook_setup.py
 python -m PyInstaller --noconfirm CodeHelper.spec
 python clean_sysdll.py
 
-# 装 Inno Setup 7，然后：
-"C:\Program Files\Inno Setup 7\ISCC.exe" installer.iss
+# 装 Inno Setup 7，然后编安装包（版本号通过 /D 传入，别写死在 .iss 里）
+"C:\Program Files\Inno Setup 7\ISCC.exe" /DAppVersion=1.2.4 installer.iss
+
+# 绿色版 zip
+python -c "import zipfile,os; z=zipfile.ZipFile('CodeHelper-x64-portable.zip','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f),'dist/CodeHelper')) for r,d,fs in os.walk('dist/CodeHelper') for f in fs]; z.close()"
 ```
 
 产物在 `dist_installer/`：
 - `CodeHelper-Setup-<版本>-x64.exe` —— 安装包
-- `CodeHelper-<版本>-x64-portable.zip` —— 免安装绿色版（把 `dist\CodeHelper` 整个压进去）
+- 绿色版 zip 按上面那行命令生成在仓库根目录
+
+> **版本号只有一个来源：git tag。**
+> `installer.iss` 里是 `#ifndef AppVersion` 的占位写法，
+> CI 编译时用 `/DAppVersion=<tag>` 注进去，本地不传就是 `0.0.0-dev`。
+> 这样不会再出现「文件名 1.2.3、属性里写着 1.2.0」的漂移。
 
 > `CodeHelper.spec` 里 `win32timezone.py` 必须显式加进 `datas`。
 > 它只存在于 pywin32 的 `win32/lib/` 目录，PyInstaller 自带的 pywin32 hook 不会打包它；
