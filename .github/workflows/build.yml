@@ -170,14 +170,14 @@ jobs:
           Get-Content "release\SHA256SUMS.txt"
 
       - name: 上传构建产物
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CodeHelper-x64
           path: release/*
 
       - name: 失败时上传日志
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-logs
           path: |
