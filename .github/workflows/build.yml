@@ -41,7 +41,7 @@ jobs:
           Write-Host "版本号：$ver"
 
       - name: 装 Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
