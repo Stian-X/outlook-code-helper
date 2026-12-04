@@ -94,7 +94,7 @@ jobs:
 
       # 缓存 Inno Setup 安装包：避免每次构建都重新下 6MB，也少一个失败点
       - name: 缓存 Inno Setup 安装包
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}\innosetup.exe
           key: innosetup-7.1.1-x64
