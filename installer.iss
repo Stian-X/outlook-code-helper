@@ -65,6 +65,8 @@ Name: "outlooklink"; Description: "我不装，只给我微软官方下载地址
 Source: "dist\CodeHelper\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; 说明文档照常装进去，但不再在完成页给"查看"勾选框
 Source: "说明.md"; DestDir: "{app}"; Flags: ignoreversion
+; 第三方组件声明（PySide6 的 LGPL 要求分发二进制时附上许可说明）
+Source: "THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 ; 微软官方引导器再放一份到根目录，方便安装脚本和程序都能找到
 Source: "dist\CodeHelper\_internal\OutlookClassicSetup.exe"; DestDir: "{app}"; \
     Flags: ignoreversion skipifsourcedoesntexist

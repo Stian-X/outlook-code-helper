@@ -157,6 +157,10 @@ jobs:
           if (-not (Test-Path "dist\CodeHelper\CodeHelper.exe")) {
             throw "没找到绿色版，dist\CodeHelper 是空的"
           }
+          # LGPL 要求分发二进制时附上许可声明，绿色版也得带上
+          foreach ($doc in @("LICENSE", "THIRD-PARTY-NOTICES.md", "说明.md")) {
+            if (Test-Path $doc) { Copy-Item $doc "dist\CodeHelper\" -Force }
+          }
           $ver = "${{ steps.ver.outputs.value }}"
           $zip = "release\CodeHelper-$ver-x64-portable.zip"
           Compress-Archive -Path "dist\CodeHelper\*" -DestinationPath $zip -CompressionLevel Optimal

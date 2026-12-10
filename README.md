@@ -321,7 +321,11 @@ python -m pytest -q
 
 ## 许可
 
-本程序 MIT 许可，见 [LICENSE](LICENSE)。
+本程序 **MIT 许可**，见 [LICENSE](LICENSE)。
 
-内含 PySide6（LGPL-3.0，Qt 库放在 `_internal` 目录，可替换）
-与 pywin32（MIT / PSF）。
+打包的第三方组件（PySide6 / Qt、pywin32、Python）各自的许可条款，
+以及本程序如何满足 PySide6 的 LGPL-3.0 要求，见
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
+简单说：Qt 的 DLL 以独立文件形式放在安装目录的 `_internal\PySide6\` 下，
+用户可以替换成自己编译的兼容版本 —— 这是 LGPL 允许闭源软件使用 Qt 的前提。

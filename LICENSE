@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This application bundles PySide6 (Qt for Python), which is licensed under the
-GNU Lesser General Public License v3 (LGPL-3.0). The Qt libraries are shipped
-in the `_internal` folder so that they can be replaced with a compatible
-version. See https://www.qt.io/licensing for details.
-
-This application uses pywin32 (MIT / PSF).
