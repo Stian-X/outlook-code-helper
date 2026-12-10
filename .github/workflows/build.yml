@@ -25,7 +25,7 @@ jobs:
       version: ${{ steps.ver.outputs.value }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: 确定版本号
         id: ver
@@ -41,7 +41,7 @@ jobs:
           Write-Host "版本号：$ver"
 
       - name: 装 Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -94,7 +94,7 @@ jobs:
 
       # 缓存 Inno Setup 安装包：避免每次构建都重新下 6MB，也少一个失败点
       - name: 缓存 Inno Setup 安装包
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}\innosetup.exe
           key: innosetup-7.1.1-x64
@@ -174,14 +174,14 @@ jobs:
           Get-Content "release\SHA256SUMS.txt"
 
       - name: 上传构建产物
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CodeHelper-x64
           path: release/*
 
       - name: 失败时上传日志
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-logs
           path: |

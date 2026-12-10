@@ -3,5 +3,5 @@
 #   pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 #
 # 升级时改这里，并重新打一个 tag 版本。
-PySide6==6.12.0
+PySide6==6.12.1
 pywin32==312
