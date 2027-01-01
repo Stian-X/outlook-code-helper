@@ -107,7 +107,7 @@ jobs:
           cat notes.md
 
       - name: 发布 Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: v${{ needs.build.outputs.version }}
           body_path: notes.md
